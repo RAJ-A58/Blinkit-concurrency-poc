@@ -146,8 +146,11 @@ def rabbitmq_consumer(shared_logs):
         connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
         channel = connection.channel()
         channel.queue_declare(queue='telephony_queue')
+        
+        messages_processed = 0
 
         def callback(ch, method, properties, body):
+            nonlocal messages_processed
             data = json.loads(body)
             order_id = data['order_id']
             producer_thread = data['thread_id']
@@ -164,7 +167,8 @@ def rabbitmq_consumer(shared_logs):
             ch.basic_ack(delivery_tag=method.delivery_tag)
             
             # Stop consuming after processing 2 messages for the demo
-            if len(shared_logs) >= 2:
+            messages_processed += 1
+            if messages_processed >= 2:
                 channel.stop_consuming()
 
         channel.basic_consume(queue='telephony_queue', on_message_callback=callback)

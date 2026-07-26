@@ -1,12 +1,12 @@
 # Comprehensive Concurrency PoC (Industry Standard Edition)
 
-## 📌 The Problem
+## The Problem
 While using food/grocery delivery apps (like Blinkit, Swiggy, or Zomato), customers sometimes experience receiving an "incoming call waiting" from the exact same masked driver number they are currently connected to.
 
 **Why does this happen?** 
 When a driver clicks "call" and the network is spotty, the app might retry the API request. If the backend lacks strict concurrency controls, a **race condition** occurs. Two simultaneous requests hit the telephony API, initiating two independent call bridges to the customer simultaneously.
 
-## 💡 The Solution
+## The Solution
 This project implements a lightweight **Proof of Concept (PoC)** to demonstrate the problem and solve it using **4 Industry-Standard Strategies**, visualized through a **Streamlit UI**.
 
 1. **Redis Distributed Lock:** Uses `SET NX` to guarantee atomic locking across microservices.
@@ -14,7 +14,7 @@ This project implements a lightweight **Proof of Concept (PoC)** to demonstrate 
 3. **MySQL Optimistic Locking:** Uses a `version` column to ensure only the first atomic `UPDATE` succeeds.
 4. **RabbitMQ Message Queue:** Decouples the API from the telephony logic. A single background consumer pulls messages sequentially, eliminating race conditions entirely.
 
-## 🚀 How to Run the Project
+## How to Run the Project
 
 ### Prerequisites
 1. **Python 3.9+** installed.
@@ -52,5 +52,5 @@ Start the Streamlit UI:
 streamlit run app.py
 ```
 
-## 🧪 Testing the Race Condition
+## Testing the Race Condition
 Select different strategies from the dropdown menu and click "Simulate". Watch the live system logs to see exactly how each technology handles the race condition!
