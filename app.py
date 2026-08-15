@@ -38,7 +38,7 @@ def check_services():
     
     # Redis Check
     try:
-        r = redis.Redis(host='localhost', port=6379, db=0, decode_responses=True)
+        r = redis.Redis(host=os.getenv('REDIS_HOST', 'localhost'), port=6379, db=0, decode_responses=True)
         r.ping()
         services["redis"] = True
     except:
@@ -54,7 +54,7 @@ def check_services():
 
     # RabbitMQ Check
     try:
-        connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
+        connection = pika.BlockingConnection(pika.ConnectionParameters(os.getenv('RABBITMQ_HOST', 'localhost')))
         connection.close()
         services["rabbitmq"] = True
     except:
@@ -89,7 +89,7 @@ def trigger_telephony_webhook(thread_id, strategy, order_id, shared_logs):
         pass # Allow race condition
         
     elif strategy == "Redis Distributed Lock":
-        r = redis.Redis(host='localhost', port=6379, db=0, decode_responses=True)
+        r = redis.Redis(host=os.getenv('REDIS_HOST', 'localhost'), port=6379, db=0, decode_responses=True)
         lock_key = f"call_lock:{order_id}"
         if not r.set(lock_key, "locked", nx=True, ex=10):
             shared_logs.append(f"[Thread {thread_id}] Redis Lock active. Dropping duplicate request (HTTP 429).")
@@ -123,7 +123,7 @@ def trigger_telephony_webhook(thread_id, strategy, order_id, shared_logs):
         conn.close()
 
     elif strategy == "RabbitMQ Message Queue":
-        connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
+        connection = pika.BlockingConnection(pika.ConnectionParameters(os.getenv('RABBITMQ_HOST', 'localhost')))
         channel = connection.channel()
         channel.queue_declare(queue='telephony_queue')
         # Push message and return immediately (Fire and forget)
@@ -143,7 +143,7 @@ processed_orders = set()
 
 def rabbitmq_consumer(shared_logs):
     try:
-        connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
+        connection = pika.BlockingConnection(pika.ConnectionParameters(os.getenv('RABBITMQ_HOST', 'localhost')))
         channel = connection.channel()
         channel.queue_declare(queue='telephony_queue')
         

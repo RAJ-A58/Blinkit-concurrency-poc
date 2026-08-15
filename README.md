@@ -14,43 +14,26 @@ This project implements a lightweight **Proof of Concept (PoC)** to demonstrate 
 3. **MySQL Optimistic Locking:** Uses a `version` column to ensure only the first atomic `UPDATE` succeeds.
 4. **RabbitMQ Message Queue:** Decouples the API from the telephony logic. A single background consumer pulls messages sequentially, eliminating race conditions entirely.
 
-## How to Run the Project
+## How to Run the Project (Production DevOps Edition)
+
+This project has been fully containerized into a single deployment using Docker Compose. 
 
 ### Prerequisites
-1. **Python 3.9+** installed.
-2. **Redis Server** and **RabbitMQ Server**. (We recommend using Docker Desktop).
-3. **MySQL Server** installed locally.
+1. **Docker Desktop** installed and running on your machine.
 
-### Docker Services Setup
-Run these two commands in your terminal to spin up the required industry-standard servers:
+### One-Click Deployment
+Open your terminal in this directory and run the ultimate DevOps flex:
 ```bash
-# Start Redis
-docker run -d --name my-redis -p 6379:6379 redis
-
-# Start RabbitMQ (Includes Web Management UI on port 15672)
-docker run -d --name my-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+docker-compose up --build
 ```
 
-### MySQL Setup
-1. Log into your local MySQL server.
-2. Run the provided SQL script to create the required tables:
-   ```bash
-   mysql -u root -p < database_setup.sql
-   ```
+That's it! Docker will automatically:
+- Download and boot a **Redis** container.
+- Download and boot a **RabbitMQ** management container.
+- Boot a **MySQL 8.0** container and auto-initialize the database schema from `database_setup.sql`.
+- Build the **Python 3.9** image and launch the Streamlit frontend.
 
-### Installation
-1. Open your terminal in this directory.
-2. Create your `.env` file based on `.env.example` and put your MySQL password inside.
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Running the App
-Start the Streamlit UI:
-```bash
-streamlit run app.py
-```
+The UI will be available at `http://localhost:8501`.
 
 ## Testing the Race Condition
 Select different strategies from the dropdown menu and click "Simulate". Watch the live system logs to see exactly how each technology handles the race condition!
