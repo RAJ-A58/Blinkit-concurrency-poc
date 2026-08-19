@@ -1,5 +1,7 @@
 # Comprehensive Concurrency PoC (Industry Standard Edition)
 
+![Architecture Diagram](Architecture_diagram.png)
+
 ## The Problem
 While using food/grocery delivery apps (like Blinkit, Swiggy, or Zomato), customers sometimes experience receiving an "incoming call waiting" from the exact same masked driver number they are currently connected to.
 
